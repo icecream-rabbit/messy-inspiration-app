@@ -1,0 +1,798 @@
+export type WorkspaceMode = 'ai' | 'anti_ai';
+
+export type NavigationView =
+  | 'messy_space'
+  | 'creative_canvas'
+  | 'chat'
+  | 'archive'
+  | 'preview'
+  | 'versions'
+  | 'references'
+  | 'journal'
+  | 'settings';
+
+export type AppearanceMode = 'light' | 'dark' | 'system';
+
+export type AppLanguage = 'zh-TW' | 'en' | 'zh-CN' | 'ja' | 'ko';
+
+export type RecordOrigin = 'demo' | 'user' | 'imported';
+
+export type SettingsSection =
+  | 'appearance'
+  | 'experience'
+  | 'connections'
+  | 'privacy'
+  | 'data'
+  | 'notices';
+
+export type CanvasItemType = 'note' | 'long_note' | 'image' | 'document' | 'url';
+
+export type NoteTone = 'paper' | 'sand' | 'sage' | 'mist' | 'clay';
+
+export interface CanvasItem {
+  id: string;
+  type: CanvasItemType;
+  title: string;
+  content: string;
+  url?: string;
+  fileName?: string;
+  mimeType?: string;
+  fileSize?: number;
+  blob?: Blob;
+  textPreview?: string;
+  tone: NoteTone;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  zIndex: number;
+  createdAt: number;
+  updatedAt: number;
+  origin?: RecordOrigin;
+}
+
+export interface ChatAttachment {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  kind: 'image' | 'document';
+  blob?: Blob;
+  textExcerpt?: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: number;
+  attachments?: ChatAttachment[];
+  isSimulated?: boolean;
+  responseMode?: 'mock' | 'connected';
+  modelLabel?: string;
+  deliveryStatus?: 'sent' | 'queued_offline' | 'failed_offline';
+  origin?: RecordOrigin;
+}
+
+export interface ChatFolder {
+  id: string;
+  name: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ChatTag {
+  id: string;
+  name: string;
+  color?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ChatThread {
+  id: string;
+  title: string;
+  messages: ChatMessage[];
+  createdAt: number;
+  updatedAt: number;
+  isStarred?: boolean;
+  folderId?: string | null;
+  tagIds?: string[];
+  isArchived?: boolean;
+  archivedAt?: number;
+  origin?: RecordOrigin;
+  isTitleEdited?: boolean;
+}
+
+export type AiProviderCategory =
+  | 'simulated'
+  | 'local_model'
+  | 'open_source'
+  | 'commercial_api'
+  | 'custom_compatible';
+
+export type ExternalAiPlatform =
+  | 'chatgpt'
+  | 'claude'
+  | 'gemini'
+  | 'perplexity'
+  | 'other';
+
+export interface ArchiveMessage {
+  id: string;
+  role: 'user' | 'assistant' | 'system';
+  speakerName?: string;
+  content: string;
+  timestamp: number;
+  attachmentNames?: string[];
+}
+
+export interface ArchiveProject {
+  id: string;
+  name: string;
+  description?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ArchiveFolder {
+  id: string;
+  name: string;
+  projectId?: string | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ArchiveTag {
+  id: string;
+  name: string;
+  color?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type PreviewMediaDisplayMode = 'album' | 'captions';
+
+export interface ArchiveRecord {
+  id: string;
+  schemaVersion: number;
+  title: string;
+  createdAt: number;
+  updatedAt: number;
+  importedAt?: number;
+  sourcePlatform?: ExternalAiPlatform;
+  originalFormat?: 'json' | 'txt' | 'seed';
+  origin?: RecordOrigin;
+  isStarred: boolean;
+  isArchived?: boolean;
+  archivedAt?: number;
+  projectId?: string | null;
+  folderId?: string | null;
+  tagIds?: string[];
+  providerMeta: {
+    category: AiProviderCategory;
+    providerName: string;
+    modelLabel: string;
+  };
+  /**
+   * Immutable original imported dialogue. Never automatically rewritten or altered by deletion in Editing Mode.
+   */
+  rawMessages: ArchiveMessage[];
+  /**
+   * Optional user-edited working copy of messages (created when editing or deleting messages in Editing/Selection mode).
+   */
+  editedTitle?: string;
+  editedMessages?: ArchiveMessage[];
+  /**
+   * Legacy connection-level permission flags preserved for backward compatibility.
+   */
+  readPermissions: Record<string, boolean>;
+  /**
+   * Granular Buddy access controls (independent of global AI settings).
+   */
+  buddyAccess?: {
+    allowWholeConversation: boolean;
+    messagePermissions: Record<string, boolean>;
+  };
+  userNotes?: string;
+}
+
+export interface CreativeFragment {
+  id: string;
+  kind: 'character' | 'world' | 'other';
+  name: string;
+  summary: string;
+  origin?: RecordOrigin;
+}
+
+export interface PreviewTextItem {
+  id: string;
+  text: string;
+  origin?: RecordOrigin;
+}
+
+export interface CreativePreviewData {
+  id: string;
+  conceptTitle: string;
+  conceptSummary: string;
+  fragments: CreativeFragment[];
+  establishedItems: PreviewTextItem[];
+  undecidedItems: PreviewTextItem[];
+  openQuestions: PreviewTextItem[];
+  linkedCanvasItemIds: string[];
+  updatedAt: number;
+  origin?: RecordOrigin;
+  userEditedFields?: Array<'conceptTitle' | 'conceptSummary'>;
+}
+
+export interface AiConnectionProfile {
+  id: string;
+  displayName: string;
+  category: AiProviderCategory;
+  endpointUrl: string;
+  modelIdentifier: string;
+  /**
+   * Stored locally in IndexedDB only; never rendered in plaintext in UI or logs.
+   */
+  apiKeySecret?: string;
+  hasApiKeyConfigured: boolean;
+  keyHintLabel?: string;
+  status: 'prototype_unconnected' | 'configured' | 'disabled';
+  lastTestedAt?: number;
+  lastTestSuccess?: boolean;
+  lastTestMessage?: string;
+  notes: string;
+  createdAt: number;
+  origin?: RecordOrigin;
+}
+
+export type AiFeatureSlot =
+  | 'buddy_chat'
+  | 'inspiration_inquiry'
+  | 'archive_context_reading'
+  | 'creative_summary';
+
+export interface AiFeatureRouting {
+  slot: AiFeatureSlot;
+  label: string;
+  description: string;
+  assignedProfileId: string | null;
+}
+
+export interface RecentActivityItem {
+  id: string;
+  title: string;
+  view: NavigationView;
+  subtitle: string;
+  updatedAt: number;
+  targetId: string;
+}
+
+export interface SearchHit {
+  id: string;
+  title: string;
+  snippet: string;
+  view: NavigationView;
+  viewLabel: string;
+  targetId: string;
+}
+
+export interface SerializedBlobPayload {
+  id?: string;
+  mimeType: string;
+  fileName?: string;
+  base64: string;
+}
+
+export type ExportScope = 'single' | 'selected' | 'category' | 'full';
+export type ExportCategory =
+  | 'canvas'
+  | 'creative_canvas'
+  | 'chat'
+  | 'archive'
+  | 'preview'
+  | 'versions'
+  | 'references'
+  | 'journal'
+  | 'settings';
+export type ExportFormat = 'json' | 'txt' | 'zip';
+export type ImportConflictStrategy = 'merge' | 'skip' | 'replace';
+
+// ---------------------------------------------------------------------------
+// Offline-First Sync, Queue & Storage Health Models
+// ---------------------------------------------------------------------------
+
+export type SyncState =
+  | 'saved_locally'
+  | 'syncing'
+  | 'synced'
+  | 'sync_failed'
+  | 'offline';
+
+export type SyncEntityType =
+  | 'canvas_item'
+  | 'creative_canvas'
+  | 'chat_thread'
+  | 'archive_record'
+  | 'creative_preview'
+  | 'ai_summary'
+  | 'creative_version'
+  | 'source_reference'
+  | 'journal_entry';
+
+export interface SyncQueueEntry {
+  id: string;
+  entityType: SyncEntityType;
+  entityId: string;
+  operation: 'upsert' | 'delete';
+  updatedAt: number;
+  attempts: number;
+  lastError?: string;
+}
+
+export interface SyncServiceConfig {
+  enabled: boolean;
+  endpointUrl: string;
+  authTokenSecret?: string;
+  hasAuthTokenConfigured: boolean;
+  autoSyncOnReconnect: boolean;
+  lastSyncedAt?: number;
+  lastSyncError?: string;
+}
+
+export interface SyncConflictItem {
+  id: string;
+  entityType: SyncEntityType;
+  entityId: string;
+  title: string;
+  localUpdatedAt: number;
+  remoteUpdatedAt: number;
+  localSnapshot: unknown;
+  remoteSnapshot: unknown;
+}
+
+export interface StorageHealthInfo {
+  usedBytes: number;
+  quotaBytes: number;
+  usageRatio: number;
+  isLowSpace: boolean;
+  persisted?: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Creative Canvas Data Model (Infinite Canvas, Portable & Offline-First)
+// ---------------------------------------------------------------------------
+
+export type CreativeCanvasBackground =
+  | 'plain_white'
+  | 'warm_paper'
+  | 'dotted'
+  | 'grid'
+  | 'lined'
+  | 'dark'
+  | 'transparent';
+
+export type CreativeCanvasTool =
+  | 'select'
+  | 'hand'
+  | 'pen'
+  | 'pencil'
+  | 'highlighter'
+  | 'eraser'
+  | 'sticky'
+  | 'text'
+  | 'rect'
+  | 'ellipse'
+  | 'diamond'
+  | 'frame'
+  | 'line'
+  | 'arrow'
+  | 'connector';
+
+export interface CreativeCanvasViewport {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+export interface CreativeCanvasStrokePoint {
+  x: number;
+  y: number;
+  pressure?: number;
+}
+
+export interface CreativeCanvasStroke {
+  id: string;
+  tool: 'pen' | 'pencil' | 'highlighter';
+  color: string;
+  width: number;
+  opacity: number;
+  points: CreativeCanvasStrokePoint[];
+  zIndex: number;
+  groupId?: string;
+  rotation?: number;
+  locked?: boolean;
+}
+
+export type CreativeCanvasElementKind =
+  | 'sticky_note'
+  | 'text_box'
+  | 'image'
+  | 'file'
+  | 'shape'
+  | 'frame'
+  | 'linked_material';
+
+export type CreativeCanvasShapeType =
+  | 'rectangle'
+  | 'rounded_rect'
+  | 'ellipse'
+  | 'diamond';
+
+export type CreativeCanvasTextAlign = 'left' | 'center' | 'right';
+
+export type CreativeCanvasImageMask = 'rectangle' | 'rounded_rect' | 'circle';
+
+export interface CreativeCanvasImageCrop {
+  /** Normalized [0..1] crop coordinates relative to original uncropped image */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface CreativeCanvasElement {
+  id: string;
+  kind: CreativeCanvasElementKind;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  zIndex: number;
+  groupId?: string;
+  locked?: boolean;
+  opacity?: number;
+  flipX?: boolean;
+  flipY?: boolean;
+  crop?: CreativeCanvasImageCrop;
+  imageMask?: CreativeCanvasImageMask;
+  title?: string;
+  text?: string;
+  fontSize?: number;
+  textColor?: string;
+  backgroundColor?: string;
+  borderColor?: string;
+  strokeWidth?: number;
+  textAlign?: CreativeCanvasTextAlign;
+  shapeType?: CreativeCanvasShapeType;
+  /**
+   * References original Messy Space item by ID (removing canvas item never deletes original).
+   */
+  linkedCanvasItemId?: string;
+  sourceCopyFromItemId?: string;
+  url?: string;
+  fileName?: string;
+  mimeType?: string;
+  fileSize?: number;
+  blob?: Blob;
+  textPreview?: string;
+  createdAt?: number;
+  updatedAt?: number;
+}
+
+export interface CreativeCanvasConnection {
+  id: string;
+  kind: 'line' | 'arrow' | 'connector';
+  fromElementId?: string;
+  toElementId?: string;
+  startPoint: { x: number; y: number };
+  endPoint: { x: number; y: number };
+  color: string;
+  strokeWidth: number;
+  label?: string;
+  zIndex: number;
+  locked?: boolean;
+}
+
+export interface CreativeCanvasDoc {
+  id: string;
+  title: string;
+  background: CreativeCanvasBackground;
+  viewport: CreativeCanvasViewport;
+  elements: CreativeCanvasElement[];
+  strokes: CreativeCanvasStroke[];
+  connections: CreativeCanvasConnection[];
+  createdAt: number;
+  updatedAt: number;
+  isArchived?: boolean;
+  archivedAt?: number;
+  origin?: RecordOrigin;
+}
+
+export type SerializedCreativeCanvasElement = Omit<CreativeCanvasElement, 'blob'> & {
+  hasBinaryBlob?: boolean;
+  blobAssetKey?: string;
+};
+
+export interface SerializedCreativeCanvasDoc
+  extends Omit<CreativeCanvasDoc, 'elements'> {
+  elements: SerializedCreativeCanvasElement[];
+}
+
+export type CreativeCanvasExportArea =
+  | 'all'
+  | 'visible'
+  | 'selected'
+  | 'selected_frame'
+  | 'custom';
+
+export type CreativeCanvasExportFormat =
+  | 'png'
+  | 'jpeg'
+  | 'webp'
+  | 'svg'
+  | 'pdf'
+  | 'json';
+
+export type SummarySourceKind =
+  | 'canvas_note'
+  | 'canvas_document'
+  | 'canvas_image'
+  | 'buddy_chat'
+  | 'external_archive';
+
+export interface SummarySourceSnapshot {
+  sourceId: string;
+  originalItemId: string;
+  kind: SummarySourceKind;
+  title: string;
+  subtitle?: string;
+  excerptText: string;
+  charCount: number;
+  authorisedMessageCount?: number;
+}
+
+export interface SelectableSummarySource extends SummarySourceSnapshot {
+  isAuthorised: boolean;
+  lockReason?: string;
+}
+
+export interface SummaryCitation {
+  sourceId: string;
+  quote: string;
+}
+
+export type SummaryEpistemicType = 'fact' | 'ai_interpretation' | 'unknown';
+
+export interface SummaryStatement {
+  id: string;
+  text: string;
+  epistemicType: SummaryEpistemicType;
+  citations: SummaryCitation[];
+}
+
+export type SummarySectionKey =
+  | 'overall_concept'
+  | 'main_themes'
+  | 'character_overview'
+  | 'character_relationships'
+  | 'worldbuilding_overview'
+  | 'established_info'
+  | 'undecided_info'
+  | 'timeline'
+  | 'potential_contradictions'
+  | 'open_questions'
+  | 'interesting_connections';
+
+export type AiSummarySections = Record<SummarySectionKey, SummaryStatement[]>;
+
+export interface AiSummaryRecord {
+  id: string;
+  title: string;
+  versionNumber: number;
+  parentSummaryId?: string;
+  createdAt: number;
+  updatedAt: number;
+  isUserEdited: boolean;
+  userEditedAt?: number;
+  connectionId: string;
+  connectionLabel: string;
+  modelLabel: string;
+  sourceSnapshots: SummarySourceSnapshot[];
+  sections: AiSummarySections;
+}
+
+export interface WorkspaceExportBundle {
+  exportVersion: number;
+  exportedAt: string;
+  appName: 'Messy Inspiration';
+  scope: ExportScope;
+  categories: ExportCategory[];
+  canvasItems: Array<Omit<CanvasItem, 'blob'> & { hasBinaryBlob: boolean; blobAssetKey?: string }>;
+  chatThreads: Array<{
+    id: string;
+    title: string;
+    createdAt: number;
+    updatedAt: number;
+    isStarred?: boolean;
+    folderId?: string | null;
+    tagIds?: string[];
+    isArchived?: boolean;
+    archivedAt?: number;
+    messages: Array<
+      Omit<ChatMessage, 'attachments'> & {
+        attachments?: Array<
+          Omit<ChatAttachment, 'blob'> & { hasBinaryBlob: boolean; blobAssetKey?: string }
+        >;
+      }
+    >;
+  }>;
+  chatFolders?: ChatFolder[];
+  chatTags?: ChatTag[];
+  archiveRecords: ArchiveRecord[];
+  archiveProjects?: ArchiveProject[];
+  archiveFolders?: ArchiveFolder[];
+  archiveTags?: ArchiveTag[];
+  creativeCanvases?: SerializedCreativeCanvasDoc[];
+  creativePreview?: CreativePreviewData;
+  aiSummaries?: AiSummaryRecord[];
+  creativeVersions?: CreativeVersionSnapshot[];
+  sourceReferences?: Array<
+    Omit<SourceReferenceRecord, 'imageBlob'> & {
+      hasBinaryBlob?: boolean;
+      blobAssetKey?: string;
+    }
+  >;
+  journalEntries?: CreativeJournalEntry[];
+  aiConnections?: Array<Omit<AiConnectionProfile, 'apiKeySecret'>>;
+  aiFeatureRouting?: AiFeatureRouting[];
+  appearance?: AppearanceMode;
+  workspaceMode?: WorkspaceMode;
+  /**
+   * Included in JSON full backups so images & documents survive export/import.
+   */
+  blobs?: Record<string, SerializedBlobPayload>;
+}
+
+// ---------------------------------------------------------------------------
+// Anti-AI Mode Exclusive Features (100% manual & offline-capable)
+// ---------------------------------------------------------------------------
+
+export type VersionTargetKind =
+  | 'creative_preview'
+  | 'messy_space_note'
+  | 'creative_canvas'
+  | 'custom_text';
+
+export interface CreativeVersionSnapshot {
+  id: string;
+  title: string;
+  changeDescription: string;
+  targetKind: VersionTargetKind;
+  targetId: string;
+  targetTitle: string;
+  snapshotType: 'manual' | 'auto' | 'pre_restore_backup';
+  /** Plain-text canonical representation used for clean line/word diffing & reading */
+  plainTextSnapshot: string;
+  /** Structured payload enabling lossless restore of Creative Preview, Messy Space item, or Creative Canvas metadata/elements */
+  structuredPayload?: string;
+  createdAt: number;
+}
+
+export interface VersionHistoryConfig {
+  autoSnapshotEnabled: boolean;
+  triggerMode: 'interval' | 'on_significant_edit';
+  intervalMinutes: number;
+  maxAutoSnapshots: number;
+}
+
+export type ReferenceType =
+  | 'photograph'
+  | 'image'
+  | 'illustration'
+  | 'article'
+  | 'book'
+  | 'document'
+  | 'website'
+  | 'video'
+  | 'other';
+
+export type ReferenceCopyrightStatus =
+  | 'unknown'
+  | 'public_domain'
+  | 'copyrighted'
+  | 'creative_commons'
+  | 'needs_verification';
+
+export type ReferenceUsagePermission =
+  | 'personal_reference_only'
+  | 'personal_use'
+  | 'educational_use'
+  | 'licensed_use'
+  | 'permission_required'
+  | 'restricted'
+  | 'unknown';
+
+export type ReferenceCommercialUse =
+  | 'allowed'
+  | 'not_allowed'
+  | 'requires_permission'
+  | 'unknown';
+
+export type ReferenceAttributionRequirement =
+  | 'required'
+  | 'not_required'
+  | 'unknown';
+
+export type ReferenceLinkStatus =
+  | 'not_checked'
+  | 'available'
+  | 'unavailable'
+  | 'redirected'
+  | 'check_failed';
+
+export interface SourceReferenceRecord {
+  id: string;
+  title: string;
+  sourceUrl: string;
+  creator: string;
+  publisherOrPlatform: string;
+  publicationDate: string;
+  dateAdded: number;
+  updatedAt: number;
+  category: string;
+  referenceType: ReferenceType;
+  imageBlob?: Blob;
+  imageFileName?: string;
+  imageMimeType?: string;
+  notes: string;
+  tags: string[];
+  copyrightStatus: ReferenceCopyrightStatus;
+  usagePermission: ReferenceUsagePermission;
+  commercialUse: ReferenceCommercialUse;
+  attribution: ReferenceAttributionRequirement;
+  rightsNotes: string;
+  linkStatus: ReferenceLinkStatus;
+  linkCheckedAt?: number;
+  linkStatusDetail?: string;
+  linkedMessyItemIds: string[];
+  linkedCanvasIds: string[];
+}
+
+export type JournalCategory =
+  | 'initial_idea'
+  | 'creative_decision'
+  | 'research_notes'
+  | 'experiment'
+  | 'revision_notes'
+  | 'creative_block'
+  | 'abandoned_idea'
+  | 'recovered_idea'
+  | 'personal_reflection'
+  | 'other';
+
+export interface CreativeJournalEntry {
+  id: string;
+  title: string;
+  entryTimestamp: number;
+  createdAt: number;
+  updatedAt: number;
+  category?: JournalCategory;
+  tags: string[];
+  body: string;
+  isPinned: boolean;
+  linkedMessyItemIds: string[];
+  linkedCanvasIds: string[];
+  linkedVersionIds: string[];
+  linkedReferenceIds: string[];
+}
+
+export type LegalNoticeDocId = 'privacy' | 'terms' | 'data_backup';
+
+export interface LegalNoticeState {
+  noticeVersion: string;
+  welcomeDismissedAt?: number;
+  externalAiConsentAt?: number;
+  remoteSyncConsentAt?: number;
+}
